@@ -213,9 +213,11 @@ def main() -> None:
         print("Compiling model with torch.compile...")
         model = torch.compile(model)
 
-    # Mixed precision setup
+    # Mixed precision setup: only use bfloat16 on Ampere+ (sm_80+) with native
+    # Tensor Core support; Turing/Volta GPUs (e.g. Tesla T4) run much faster in float16.
     if device.type == "cuda":
-        use_bf16 = torch.cuda.is_bf16_supported()
+        major, _ = torch.cuda.get_device_capability(device)
+        use_bf16 = major >= 8 and torch.cuda.is_bf16_supported()
         amp_dtype = torch.bfloat16 if use_bf16 else torch.float16
         autocast_ctx = torch.amp.autocast(device_type="cuda", dtype=amp_dtype)
         scaler = torch.amp.GradScaler("cuda", enabled=not use_bf16)
