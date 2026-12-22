@@ -1,7 +1,8 @@
 # `my-gpt` — Modern GPT From Scratch in PyTorch
 
-[![Open Story-GPT In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NingarajMN/my-gpt/blob/main/notebooks/train_colab.ipynb)
-[![Open Code-GPT In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NingarajMN/my-gpt/blob/main/notebooks/train_code_colab.ipynb)
+[![Try Live Playground](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NingarajMN/my-gpt/blob/main/notebooks/try_my_gpt.ipynb)
+[![Train Story-GPT](https://img.shields.io/badge/Colab-Train%20Story--GPT-F9AB00?logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/NingarajMN/my-gpt/blob/main/notebooks/train_colab.ipynb)
+[![Train Code-GPT](https://img.shields.io/badge/Colab-Train%2088M%20Code--GPT-F9AB00?logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/NingarajMN/my-gpt/blob/main/notebooks/train_code_colab.ipynb)
 
 A clean, readable, modern decoder-only Transformer built **from scratch** for learning every piece of a modern LLM end-to-end — including **Fill-in-the-Middle (FIM)** code pre-training and **Instruction Fine-Tuning (SFT)**.
 
@@ -82,3 +83,11 @@ During training, PyTorch's `torch.cuda.is_bf16_supported()` returned `True` on T
 > **Prompt:** `Mina had a tiny dragon that was afraid of flying.`
 >
 > Mina had a tiny dragon that was afraid of flying. The dragon could not reach its wings. It wanted to fly, but it could not. Mina saw the dragon and said, "Don't be afraid, dragon. I will help you." ... The dragon flew up and soon it was soaring in the sky. The dragon was so happy. Mina said, "Thank you, dragon. You are a good friend."
+
+---
+
+## Host Free 24/7 Web Demo on Hugging Face Spaces
+`app.py` automatically downloads `best.pt` and `tokenizer.json` from the GitHub Release — no large file upload needed!
+1. Go to [huggingface.co/new-space](https://huggingface.co/new-space), pick **Gradio** SDK and **CPU basic (free)**.
+2. Upload `app.py`, `src/`, and a `requirements.txt` containing `torch`, `tokenizers`, `gradio` (or push this repo to your Space).
+3. Your live 33.7M GPT web app boots automatically in ~1 minute!

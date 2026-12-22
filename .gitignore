@@ -9,6 +9,7 @@ venv/
 # Data, checkpoints & training outputs
 data/
 runs/
+checkpoints/
 *.bin
 *.pt
 *.pth
