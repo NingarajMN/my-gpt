@@ -42,4 +42,43 @@ python scripts/plot_run.py --metrics runs/smoke/metrics.jsonl
 ```
 
 ## Full GPU Training (Google Colab Pro)
-Open `notebooks/train_colab.ipynb` in Google Colab, select an **L4** or **A100** GPU, mount Google Drive for persistent checkpoints, and run Stage 1 (`small_30m` on TinyStories) before scaling up to Stage 2 (`medium_88m` / `large_126m` on streaming FineWeb-Edu).
+Open `notebooks/train_colab.ipynb` in Google Colab, select a **T4 / L4 / A100** GPU, mount Google Drive for persistent checkpoints, and run Stage 1 (`small_30m` on TinyStories) before scaling up to Stage 2 (`medium_88m` / `large_126m` on streaming FineWeb-Edu) or **Python Code-GPT** (`notebooks/train_code_colab.ipynb`).
+
+---
+
+## Training Results — `small_30m` on TinyStories (From Scratch)
+
+Pre-trained **33.7M parameters** from random initialization for **4,000 steps** (**131.1M tokens**, `ctx_len=512`, custom `8,192` Byte-Level BPE tokenizer) on a single **Google Colab Tesla T4 GPU** in **~42 minutes**.
+
+![Small 30M Training Curves](assets/small_30m_training_curves.png)
+
+### Final Metrics
+- **Best Validation Loss:** `1.5013` (perplexity **4.49**, down from `9.0628` / perplexity **8,630** at step 0)
+- **Final Train Loss:** `1.4930` (virtually zero overfitting)
+- **Weights & Tokenizer Download:** Available under the [`v0.1-tinystories-30m`](https://github.com/NingarajMN/my-gpt/releases/tag/v0.1-tinystories-30m) GitHub Release (`best.pt`, `tokenizer.json`, `metrics.jsonl`).
+
+### Engineering Highlight: 5.9× Speedup & 50% Less VRAM on Tesla T4
+During training, PyTorch's `torch.cuda.is_bf16_supported()` returned `True` on Tesla T4 (`sm_75`), triggering slow software-emulated `bfloat16` and causing `torch.compile` to skip kernel fusion. Checking `torch.cuda.get_device_capability()[0] >= 8` switched T4 to native Tensor Core **`float16` + `GradScaler`** with full `torch.compile` fusion:
+
+| Metric | Before (`bfloat16` emulated) | After (`float16` Tensor Cores) | Improvement |
+| :--- | :---: | :---: | :---: |
+| **Throughput** | `~8,900 tok/s` | **`~51,500 tok/s`** | **5.9× faster** |
+| **MFU** | `2.8%` | **`16.3%`** | **5.8× higher** |
+| **Peak GPU VRAM** | `9.5 / 15.0 GB` | **`4.7 / 15.0 GB`** | **50% less VRAM** |
+| **Step 400 `val_loss`** | `2.3273` | **`2.3273`** | Identical accuracy |
+
+### Sample Generated Stories (`best.pt`, `temp=0.8`, `top_k=40`)
+
+> **Prompt:** `Once upon a time, a curious little robot`
+>
+> Once upon a time, a curious little robot named Pete was walking through the forest when he saw a big hill. He wanted to climb to the top of the hill, but he was scared.
+>
+> Then he heard a voice from the top of the hill. It said, "Don't be scared, little robot. You can do it!"
+>
+> Pete was so excited to try, he climbed up the hill. When he got to the top, he saw a beautiful view of the top. He felt so happy!
+>
+> He climbed down the hill and ran home, feeling proud of himself. From then on, Pete knew that he could do anything if he just tried.
+
+> **Prompt:** `Mina had a tiny dragon that was afraid of flying.`
+>
+> Mina had a tiny dragon that was afraid of flying. The dragon could not reach its wings. It wanted to fly, but it could not. Mina saw the dragon and said, "Don't be afraid, dragon. I will help you." ... The dragon flew up and soon it was soaring in the sky. The dragon was so happy. Mina said, "Thank you, dragon. You are a good friend."

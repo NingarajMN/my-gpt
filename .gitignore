@@ -14,6 +14,7 @@ runs/
 *.pth
 *.jsonl
 *.png
+!assets/*.png
 
 # Jupyter / OS / IDE
 .ipynb_checkpoints/
