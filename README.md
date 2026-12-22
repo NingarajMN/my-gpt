@@ -1,5 +1,7 @@
 # `my-gpt` — Modern GPT From Scratch in PyTorch
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NingarajMN/my-gpt/blob/main/notebooks/train_colab.ipynb)
+
 A clean, readable, modern decoder-only Transformer built **from scratch** for learning every piece of a modern LLM end-to-end.
 
 ## Architecture Highlights
