@@ -8,6 +8,13 @@ from typing import Iterable, List, Optional, Sequence
 from tokenizers import Tokenizer, decoders, models, pre_tokenizers, trainers
 
 SPECIAL_TOKENS = ["<|pad|>", "<|bos|>", "<|eos|>", "<|unk|>"]
+CODE_SPECIAL_TOKENS = [
+    "<|fim_prefix|>",
+    "<|fim_suffix|>",
+    "<|fim_middle|>",
+    "<|user|>",
+    "<|assistant|>",
+]
 
 
 class BPETokenizer:
@@ -23,6 +30,9 @@ class BPETokenizer:
     @property
     def vocab_size(self) -> int:
         return self._tok.get_vocab_size()
+
+    def token_to_id(self, token: str) -> Optional[int]:
+        return self._tok.token_to_id(token)
 
     def encode(
         self,
@@ -61,9 +71,16 @@ class BPETokenizer:
         iterator: Iterable[str],
         vocab_size: int = 8192,
         min_frequency: int = 2,
+        extra_special_tokens: Optional[Sequence[str]] = None,
         save_path: Optional[str | Path] = None,
     ) -> "BPETokenizer":
         """Train a fresh Byte-Level BPE tokenizer from a text iterator."""
+        specials = list(SPECIAL_TOKENS)
+        if extra_special_tokens:
+            for tok_str in extra_special_tokens:
+                if tok_str not in specials:
+                    specials.append(tok_str)
+
         tok = Tokenizer(models.BPE(unk_token="<|unk|>"))
         tok.pre_tokenizer = pre_tokenizers.ByteLevel(add_prefix_space=False)
         tok.decoder = decoders.ByteLevel()
@@ -71,7 +88,7 @@ class BPETokenizer:
         trainer = trainers.BpeTrainer(
             vocab_size=vocab_size,
             min_frequency=min_frequency,
-            special_tokens=SPECIAL_TOKENS,
+            special_tokens=specials,
             initial_alphabet=pre_tokenizers.ByteLevel.alphabet(),
             show_progress=True,
         )

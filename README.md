@@ -1,8 +1,9 @@
 # `my-gpt` — Modern GPT From Scratch in PyTorch
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NingarajMN/my-gpt/blob/main/notebooks/train_colab.ipynb)
+[![Open Story-GPT In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NingarajMN/my-gpt/blob/main/notebooks/train_colab.ipynb)
+[![Open Code-GPT In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NingarajMN/my-gpt/blob/main/notebooks/train_code_colab.ipynb)
 
-A clean, readable, modern decoder-only Transformer built **from scratch** for learning every piece of a modern LLM end-to-end.
+A clean, readable, modern decoder-only Transformer built **from scratch** for learning every piece of a modern LLM end-to-end — including **Fill-in-the-Middle (FIM)** code pre-training and **Instruction Fine-Tuning (SFT)**.
 
 ## Architecture Highlights
 - **Pre-norm `RMSNorm`** (`src/my_gpt/model.py`): Faster and simpler than LayerNorm, normalized in `float32` for stability.

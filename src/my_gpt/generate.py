@@ -1,6 +1,10 @@
-"""Text generation CLI for a trained MyGPT checkpoint.
+"""Text & code generation CLI for a trained MyGPT checkpoint.
 
-Includes a --no-kv-cache flag so you can benchmark KV-cache speedup firsthand.
+Supports:
+- Standard completion (`--prompt "Once upon a time"`)
+- Fill-in-the-Middle code autocomplete (`--prompt "def add(a, b):\n" --fim-suffix "\nprint(add(2, 3))"`)
+- SFT chat mode (`--chat --prompt "Write a Python function to reverse a string."`)
+- KV-cache benchmarking (`--no-kv-cache`)
 """
 
 from __future__ import annotations
@@ -17,10 +21,21 @@ from .tokenizer import BPETokenizer
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Generate text from a MyGPT checkpoint.")
+    parser = argparse.ArgumentParser(description="Generate text or code from a MyGPT checkpoint.")
     parser.add_argument("--checkpoint", type=Path, required=True)
     parser.add_argument("--tokenizer", type=Path, required=True)
     parser.add_argument("--prompt", type=str, default="Once upon a time")
+    parser.add_argument(
+        "--fim-suffix",
+        type=str,
+        default=None,
+        help="Optional suffix for Fill-in-the-Middle (FIM) code completion.",
+    )
+    parser.add_argument(
+        "--chat",
+        action="store_true",
+        help="Wrap prompt in `<|user|>\\n...\\n<|assistant|>\\n` for SFT checkpoints.",
+    )
     parser.add_argument("--max-new-tokens", type=int, default=120)
     parser.add_argument("--temperature", type=float, default=0.8)
     parser.add_argument("--top-k", type=int, default=40)
@@ -46,7 +61,14 @@ def main() -> None:
     model.load_state_dict(ckpt["model"])
     model.eval()
 
-    prompt_ids = tokenizer.encode(args.prompt)
+    if args.fim_suffix is not None:
+        formatted_prompt = f"<|fim_prefix|>{args.prompt}<|fim_suffix|>{args.fim_suffix}<|fim_middle|>"
+    elif args.chat:
+        formatted_prompt = f"<|user|>\n{args.prompt}\n<|assistant|>\n"
+    else:
+        formatted_prompt = args.prompt
+
+    prompt_ids = tokenizer.encode(formatted_prompt)
     idx = torch.tensor([prompt_ids], dtype=torch.long, device=device)
 
     use_cache = not args.no_kv_cache
@@ -61,9 +83,18 @@ def main() -> None:
         use_kv_cache=use_cache,
     )[0].tolist()
     elapsed = max(1e-6, time.perf_counter() - t0)
-    generated_tokens = len(out_ids) - len(prompt_ids)
+    generated_ids = out_ids[len(prompt_ids) :]
+    generated_tokens = len(generated_ids)
 
-    print(tokenizer.decode(out_ids))
+    if args.fim_suffix is not None:
+        middle = tokenizer.decode(generated_ids)
+        print("=== Filled Code ===")
+        print(f"{args.prompt}{middle}{args.fim_suffix}")
+    elif args.chat:
+        print(tokenizer.decode(generated_ids))
+    else:
+        print(tokenizer.decode(out_ids))
+
     print("-" * 60)
     print(
         f"Generated {generated_tokens} tokens in {elapsed:.2f}s "
