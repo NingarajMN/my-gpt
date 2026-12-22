@@ -86,8 +86,8 @@ During training, PyTorch's `torch.cuda.is_bf16_supported()` returned `True` on T
 
 ---
 
-## Host Free 24/7 Web Demo on Hugging Face Spaces
-`app.py` automatically downloads `best.pt` and `tokenizer.json` from the GitHub Release — no large file upload needed!
-1. Go to [huggingface.co/new-space](https://huggingface.co/new-space), pick **Gradio** SDK and **CPU basic (free)**.
-2. Upload `app.py`, `src/`, and a `requirements.txt` containing `torch`, `tokenizers`, `gradio` (or push this repo to your Space).
-3. Your live 33.7M GPT web app boots automatically in ~1 minute!
+## Host Free 24/7 Web Demo on Streamlit Community Cloud
+`streamlit_app.py` hosts both **Story-GPT (33.7M)** and **Python Code-GPT (88.1M)** and auto-downloads weights from your GitHub Releases:
+1. Go to [share.streamlit.io](https://share.streamlit.io) and sign in with GitHub.
+2. Click **New app**, pick `NingarajMN/my-gpt`, branch `main`, main file `streamlit_app.py` → **Deploy!**
+3. *(Tip: use `scripts/export_weights.py` to upload compact `model_fp16.pt` weights so both models fit comfortably inside Streamlit's free 1 GB RAM tier.)*

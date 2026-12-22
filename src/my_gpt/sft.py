@@ -115,6 +115,7 @@ def main() -> None:
     parser.add_argument("--eval-interval", type=int, default=100)
     parser.add_argument("--sample-prompt", type=str, default="Write a Python function to reverse a string.")
     parser.add_argument("--device", type=str, default="auto", choices=["auto", "cpu", "cuda"])
+    parser.add_argument("--compile", action="store_true", help="Enable torch.compile (GPU recommended).")
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
@@ -178,9 +179,16 @@ def main() -> None:
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
     metrics_path = args.out_dir / "metrics.jsonl"
+    if metrics_path.exists():
+        metrics_path.unlink()
+
+    if args.compile and device.type == "cuda":
+        print("Compiling SFT model with torch.compile...")
+        model = torch.compile(model)
+    raw_model = model._orig_mod if hasattr(model, "_orig_mod") else model
 
     print("=" * 68)
-    print(f"MyGPT SFT | params={model.num_params():,} | device={device} | dtype={dtype_name}")
+    print(f"MyGPT SFT | params={raw_model.num_params():,} | device={device} | dtype={dtype_name}")
     print(f"  train_examples={len(train_examples):,} | val_examples={len(val_examples):,}")
     print(f"  epochs={args.epochs} | max_steps={max_steps} | lr={args.lr:.2e}")
     print("=" * 68)
@@ -246,7 +254,7 @@ def main() -> None:
 
                     prompt_str = f"<|user|>\n{args.sample_prompt}\n<|assistant|>\n"
                     idx = torch.tensor([tokenizer.encode(prompt_str)], dtype=torch.long, device=device)
-                    out_ids = model.generate(
+                    out_ids = raw_model.generate(
                         idx, max_new_tokens=96, temperature=0.3, top_k=40, eos_id=tokenizer.eos_id
                     )[0].tolist()
                     reply = tokenizer.decode(out_ids[idx.shape[1] :])

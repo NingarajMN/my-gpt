@@ -232,6 +232,9 @@ def main() -> None:
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
     metrics_path = args.out_dir / "metrics.jsonl"
+    if args.resume is None and metrics_path.exists():
+        # Start a clean metrics log for fresh runs so plots never jump back to step 0
+        metrics_path.unlink()
 
     raw_model = model._orig_mod if hasattr(model, "_orig_mod") else model
     print("=" * 68)
@@ -329,8 +332,15 @@ def main() -> None:
                         top_k=40,
                         eos_id=tokenizer.eos_id,
                     )[0].tolist()
-                    sample_text = tokenizer.decode(out_ids).replace("\n", " ")
-                    print(f"  --> sample: {sample_text}")
+                    sample_text = tokenizer.decode(out_ids)
+                    is_code_prompt = (
+                        "\n" in args.sample_prompt
+                        or args.sample_prompt.lstrip().startswith(("def ", "class ", "import ", "#"))
+                    )
+                    if is_code_prompt:
+                        print(f"  --> sample:\n{sample_text}\n")
+                    else:
+                        print(f"  --> sample: {sample_text.replace(chr(10), ' ')}")
 
             with open(metrics_path, "a", encoding="utf-8") as mf:
                 mf.write(json.dumps(record) + "\n")
