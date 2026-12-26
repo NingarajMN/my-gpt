@@ -3,6 +3,7 @@
 [![Try Live Playground](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NingarajMN/my-gpt/blob/main/notebooks/try_my_gpt.ipynb)
 [![Train Story-GPT](https://img.shields.io/badge/Colab-Train%20Story--GPT-F9AB00?logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/NingarajMN/my-gpt/blob/main/notebooks/train_colab.ipynb)
 [![Train Code-GPT](https://img.shields.io/badge/Colab-Train%2088M%20Code--GPT-F9AB00?logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/NingarajMN/my-gpt/blob/main/notebooks/train_code_colab.ipynb)
+[![QLoRA pytest Bug-Fix](https://img.shields.io/badge/Colab-QLoRA%20pytest%20Bug--Fix-00B4AB?logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/NingarajMN/my-gpt/blob/main/notebooks/finetune_pytest_qlora.ipynb)
 
 A clean, readable, modern decoder-only Transformer built **from scratch** for learning every piece of a modern LLM end-to-end — including **Fill-in-the-Middle (FIM)** code pre-training and **Instruction Fine-Tuning (SFT)**.
 
